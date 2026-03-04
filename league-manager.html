@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Summer League Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ===== LOGIN SCREEN ===== */
+        .login-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-screen.active {
+            display: flex;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .login-box h2 {
+            font-family: 'Syne', sans-serif;
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+        }
+
+        .login-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .login-tab {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .login-tab.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .login-form {
+            display: none;
+        }
+
+        .login-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="number"],
+        input[type="file"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        input[type="number"]:focus,
+        input[type="file"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-small {
+            padding: 10px 16px;
+            width: auto;
+            font-size: 0.95em;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            border-bottom: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.5em;
+            color: #667eea;
+            margin-bottom: 5px;
+            font-weight: 800;
+        }
+
+        .header-left p {
+            color: #666;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .user-info {
+            text-align: right;
+            margin-right: 15px;
+            padding-right: 15px;
+            border-right: 2px solid #ddd;
+        }
+
+        .user-info .name {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .user-info .role {
+            font-size: 0.9em;
+            color: #999;
+        }
+
+        /* ===== NAVIGATION ===== */
+        nav {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .nav-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        /* ===== CONTENT ===== */
+        .content {
+            display: none;
+        }
+
+        .content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8em;
+            color: #667eea;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        /* ===== STANDINGS ===== */
+        .standings-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .standings-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .standings-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .standings-table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .team-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 10px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            overflow: hidden;
+        }
+
+        .team-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ===== SCHEDULE ===== */
+        .schedule-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .game-card {
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            background: linear-gradient(135deg, #f9f9f9 0%, #f5f5f5 100%);
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .game-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .game-info {
+            flex: 1;
+        }
+
+        .game-date {
+            font-size: 0.9em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .game-matchup {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .game-venue {
+            color: #999;
+            font-size: 0.95em;
+        }
+
+        .game-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* ===== STATS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        /* ===== TEAM MANAGEMENT ===== */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .color-picker-group {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .color-picker-group input[type="color"] {
+            width: 60px;
+            height: 60px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .logo-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-top: 10px;
+            font-size: 2em;
+        }
+
+        .logo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ===== PLAYER REGISTRATION ===== */
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .player-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .player-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .player-card.locked {
+            opacity: 0.7;
+        }
+
+        .player-delete {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.3);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.3s;
+        }
+
+        .player-delete:hover {
+            background: #e74c3c;
+        }
+
+        .player-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            background: rgba(255,255,255,0.2);
+            overflow: hidden;
+            border: 3px solid white;
+        }
+
+        .player-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .player-name {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .player-info {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .player-number {
+            font-size: 2em;
+            font-weight: 700;
+            opacity: 0.8;
+        }
+
+        /* ===== PHOTO PREVIEW ===== */
+        .photo-preview {
+            margin-top: 15px;
+            width: 150px;
+            height: 150px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+        }
+
+        .photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ===== MESSAGES ===== */
+        .success-message,
+        .error-message,
+        .warning-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        .error-message.show {
+            display: block;
+            background: #f8d7da;
+            border: 2px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .warning-message.show {
+            display: block;
+            background: #fff3cd;
+            border: 2px solid #ffeaa7;
+            color: #856404;
+        }
+
+        /* ===== ADMIN PANEL ===== */
+        .admin-panel {
+            display: grid;
+            gap: 20px;
+        }
+
+        .admin-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .lock-status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lock-status.locked {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        .lock-status.unlocked {
+            background: #f8d7da;
+            border: 2px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .lock-toggle {
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        .league-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .league-stat {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .league-stat-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 2em;
+            font-weight: 700;
+        }
+
+        .league-stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .game-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .game-actions {
+                width: 100%;
+                margin-top: 15px;
+            }
+
+            header {
+                flex-direction: column;
+                text-align: center;
+                align-items: flex-start;
+            }
+
+            .header-right {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .standings-table {
+                font-size: 0.9em;
+            }
+
+            .standings-table th,
+            .standings-table td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <h2>League Access</h2>
+            
+            <div class="login-tabs">
+                <button class="login-tab active" onclick="switchLoginTab('manager')">Manager</button>
+                <button class="login-tab" onclick="switchLoginTab('admin')">Admin</button>
+            </div>
+
+            <!-- Manager Login -->
+            <form class="login-form active" id="managerLoginForm" onsubmit="handleManagerLogin(event)">
+                <div class="form-group">
+                    <label>Manager Email *</label>
+                    <input type="email" id="managerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Password *</label>
+                    <input type="password" id="managerPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+                <p style="margin-top: 15px; font-size: 0.9em; color: #999;">
+                    Contact your league admin for login credentials
+                </p>
+            </form>
+
+            <!-- Admin Login -->
+            <form class="login-form" id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+                <div class="form-group">
+                    <label>Admin Email *</label>
+                    <input type="email" id="adminEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Admin Password *</label>
+                    <input type="password" id="adminPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PASSWORD CHANGE SCREEN (First Login) -->
+    <div class="login-screen" id="passwordChangeScreen">
+        <div class="login-box">
+            <h2>Change Your Password</h2>
+            <p style="color: #666; margin-bottom: 20px;">This is your first login. Please change your password.</p>
+            
+            <form onsubmit="handlePasswordChange(event)">
+                <div class="form-group">
+                    <label>Current Password *</label>
+                    <input type="password" id="currentPassword" required>
+                </div>
+                <div class="form-group">
+                    <label>New Password *</label>
+                    <input type="password" id="newPassword" required>
+                </div>
+                <div class="form-group">
+                    <label>Confirm New Password *</label>
+                    <input type="password" id="confirmPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Update Password</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="container" id="mainContent" style="display: none;">
+        <header>
+            <div class="header-left">
+                <h1>⚽ Summer League</h1>
+                <p>Team & Player Management</p>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="name" id="userName">User Name</div>
+                    <div class="role" id="userRole">Role</div>
+                </div>
+                <button class="btn btn-secondary btn-small" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <!-- SUCCESS/ERROR MESSAGES -->
+        <div class="success-message" id="successMessage"></div>
+        <div class="error-message" id="errorMessage"></div>
+        <div class="warning-message" id="warningMessage"></div>
+
+        <!-- PUBLIC VIEW -->
+        <div id="publicView">
+            <nav>
+                <button class="nav-btn active" onclick="switchPublicTab('schedule')">Schedule</button>
+                <button class="nav-btn" onclick="switchPublicTab('standings')">Standings</button>
+                <button class="nav-btn" onclick="switchPublicTab('stats')">Stats</button>
+            </nav>
+
+            <!-- Schedule -->
+            <div id="schedule" class="content active">
+                <div class="card">
+                    <h2 class="section-title">Upcoming Games</h2>
+                    <div class="schedule-grid" id="scheduleList"></div>
+                </div>
+            </div>
+
+            <!-- Standings -->
+            <div id="standings" class="content">
+                <div class="card">
+                    <h2 class="section-title">League Standings</h2>
+                    <table class="standings-table" id="standingsTable">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Team</th>
+                                <th>Played</th>
+                                <th>Won</th>
+                                <th>Drawn</th>
+                                <th>Lost</th>
+                                <th>Goals For</th>
+                                <th>Goals Against</th>
+                                <th>Goal Diff</th>
+                                <th>Points</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div id="stats" class="content">
+                <div class="card">
+                    <h2 class="section-title">League Statistics</h2>
+                    <div class="stats-grid" id="statsGrid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MANAGER VIEW -->
+        <div id="managerView" style="display: none;">
+            <nav>
+                <button class="nav-btn active" onclick="switchManagerTab('team')">Team Setup</button>
+                <button class="nav-btn" onclick="switchManagerTab('players')">Players</button>
+                <button class="nav-btn" onclick="switchManagerTab('gamesheet')">Game Sheets</button>
+            </nav>
+
+            <!-- Team Setup -->
+            <div id="team" class="content active">
+                <div class="card">
+                    <h2 class="section-title">Team Configuration</h2>
+                    <form id="teamForm" onsubmit="handleTeamUpdate(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Team Name *</label>
+                                <input type="text" id="teamName" required value="Strikers">
+                            </div>
+                            <div class="form-group">
+                                <label>Team Logo</label>
+                                <input type="file" accept="image/*" onchange="previewTeamLogo(event)">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Home Color</label>
+                                <div class="color-picker-group">
+                                    <input type="color" id="homeColor" value="#667eea">
+                                    <span id="homeColorLabel">#667eea</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Away Color</label>
+                                <div class="color-picker-group">
+                                    <input type="color" id="awayColor" value="#764ba2">
+                                    <span id="awayColorLabel">#764ba2</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label>Logo Preview</label>
+                            <div class="logo-preview" id="logoPreview">🏟️</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="margin-top: 20px;">Save Team Configuration</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Players -->
+            <div id="players" class="content">
+                <div class="card">
+                    <h2 class="section-title">Player Registration</h2>
+                    <div id="playerLockStatus"></div>
+                    <form id="playerForm" onsubmit="handlePlayerSubmit(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>First Name *</label>
+                                <input type="text" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Last Name *</label>
+                                <input type="text" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Email *</label>
+                                <input type="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Jersey Number *</label>
+                                <input type="number" min="1" max="99" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Position *</label>
+                                <select required>
+                                    <option value="">Select position</option>
+                                    <option value="goalkeeper">Goalkeeper</option>
+                                    <option value="defender">Defender</option>
+                                    <option value="midfielder">Midfielder</option>
+                                    <option value="forward">Forward</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Player Photo</label>
+                                <input type="file" accept="image/*" onchange="previewPlayerPhoto(event)">
+                            </div>
+                        </div>
+
+                        <div class="photo-preview" id="photoPreview"></div>
+
+                        <button type="submit" class="btn btn-primary" style="margin-top: 20px;" id="submitPlayerBtn">Add Player</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Your Players</h2>
+                    <div class="players-grid" id="playersList"></div>
+                </div>
+            </div>
+
+            <!-- Game Sheets -->
+            <div id="gamesheet" class="content">
+                <div class="card">
+                    <h2 class="section-title">Download Game Sheets</h2>
+                    <div class="schedule-grid" id="gamesheetList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN VIEW -->
+        <div id="adminView" style="display: none;">
+            <nav>
+                <button class="nav-btn active" onclick="switchAdminTab('overview')">Overview</button>
+                <button class="nav-btn" onclick="switchAdminTab('settings')">Settings</button>
+                <button class="nav-btn" onclick="switchAdminTab('teams')">Manage Teams</button>
+            </nav>
+
+            <!-- Overview -->
+            <div id="overview" class="content active">
+                <div class="card">
+                    <h2 class="section-title">League Overview</h2>
+                    <div class="league-stats">
+                        <div class="league-stat">
+                            <div class="league-stat-value">4</div>
+                            <div class="league-stat-label">Teams</div>
+                        </div>
+                        <div class="league-stat">
+                            <div class="league-stat-value" id="totalPlayers">0</div>
+                            <div class="league-stat-label">Players</div>
+                        </div>
+                        <div class="league-stat">
+                            <div class="league-stat-value">8</div>
+                            <div class="league-stat-label">Games</div>
+                        </div>
+                        <div class="league-stat">
+                            <div class="league-stat-value" id="lockStatus">🔓</div>
+                            <div class="league-stat-label">Player Lock</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings -->
+            <div id="settings" class="content">
+                <div class="card">
+                    <h2 class="section-title">Player Submission Control</h2>
+                    <div class="lock-status" id="lockStatusDisplay">
+                        <div>
+                            <div class="lock-toggle">Status: UNLOCKED</div>
+                            <div style="font-size: 0.9em; margin-top: 5px;">Managers can currently register and modify players</div>
+                        </div>
+                        <button class="btn btn-danger btn-small" onclick="togglePlayerLock()">Lock Submissions</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teams -->
+            <div id="teams" class="content">
+                <div class="card">
+                    <h2 class="section-title">Manage Teams</h2>
+                    <div id="teamsManagement"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== STATE MANAGEMENT =====
+        let currentUser = null;
+        let currentTeam = null;
+        let playerSubmissionsLocked = false;
+        let needsPasswordChange = false;
+
+        // Manager accounts created by admin (email: password_hash)
+        const managerAccounts = {
+            'manager1@strikers.com': { password: 'temp123', team: 'strikers', teamName: 'Strikers', needsChange: true },
+            'manager1@thunder.com': { password: 'temp123', team: 'thunder', teamName: 'Thunder', needsChange: true },
+            'manager1@falcons.com': { password: 'temp123', team: 'falcons', teamName: 'Falcons', needsChange: true },
+            'manager1@titans.com': { password: 'temp123', team: 'titans', teamName: 'Titans', needsChange: true },
+        };
+
+        const leagueData = {
+            schedule: [
+                { date: 'June 8, 7:00 PM', team1: 'Strikers', team2: 'Thunder', venue: 'Central Park Field 1' },
+                { date: 'June 10, 6:30 PM', team1: 'Falcons', team2: 'Titans', venue: 'Central Park Field 2' },
+                { date: 'June 15, 7:00 PM', team1: 'Strikers', team2: 'Falcons', venue: 'Central Park Field 1' },
+                { date: 'June 17, 6:30 PM', team1: 'Thunder', team2: 'Titans', venue: 'Central Park Field 2' },
+            ],
+            standings: [
+                { rank: 1, team: 'Strikers', played: 5, won: 4, drawn: 1, lost: 0, gf: 15, ga: 4, points: 13 },
+                { rank: 2, team: 'Falcons', played: 5, won: 3, drawn: 1, lost: 1, gf: 12, ga: 8, points: 10 },
+                { rank: 3, team: 'Thunder', played: 5, won: 2, drawn: 1, lost: 2, gf: 9, ga: 10, points: 7 },
+                { rank: 4, team: 'Titans', played: 5, won: 0, drawn: 1, lost: 4, gf: 3, ga: 17, points: 1 },
+            ],
+            teams: {
+                strikers: { name: 'Strikers', color: '#667eea', awayColor: '#764ba2', players: [] },
+                thunder: { name: 'Thunder', color: '#f39c12', awayColor: '#e67e22', players: [] },
+                falcons: { name: 'Falcons', color: '#27ae60', awayColor: '#229954', players: [] },
+                titans: { name: 'Titans', color: '#e74c3c', awayColor: '#c0392b', players: [] },
+            }
+        };
+
+        // ===== LOGIN FUNCTIONS =====
+        function switchLoginTab(tab) {
+            document.querySelectorAll('.login-tab').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.login-form').forEach(el => el.classList.remove('active'));
+            
+            if (tab === 'manager') {
+                document.querySelectorAll('.login-tab')[0].classList.add('active');
+                document.getElementById('managerLoginForm').classList.add('active');
+            } else {
+                document.querySelectorAll('.login-tab')[1].classList.add('active');
+                document.getElementById('adminLoginForm').classList.add('active');
+            }
+        }
+
+        function handleManagerLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('managerEmail').value;
+            const password = document.getElementById('managerPassword').value;
+            
+            // Check if account exists
+            if (!managerAccounts[email]) {
+                showError('Email not found. Contact your league admin for account creation.');
+                return;
+            }
+            
+            const account = managerAccounts[email];
+            
+            // Check password
+            if (account.password !== password) {
+                showError('Incorrect password. Please try again.');
+                return;
+            }
+            
+            // Login successful
+            currentUser = {
+                type: 'manager',
+                email: email,
+                name: account.teamName + ' Manager',
+                needsPasswordChange: account.needsChange
+            };
+            currentTeam = account.team;
+            
+            // Clear login form
+            document.getElementById('managerLoginForm').reset();
+            
+            // Check if password change needed
+            if (account.needsChange) {
+                needsPasswordChange = true;
+                document.getElementById('loginScreen').classList.remove('active');
+                document.getElementById('passwordChangeScreen').classList.add('active');
+            } else {
+                showMainContent();
+                showManagerView();
+                updateUserInfo();
+            }
+        }
+
+        function handlePasswordChange(event) {
+            event.preventDefault();
+            const currentPass = document.getElementById('currentPassword').value;
+            const newPass = document.getElementById('newPassword').value;
+            const confirmPass = document.getElementById('confirmPassword').value;
+            
+            // Validate current password
+            if (managerAccounts[currentUser.email].password !== currentPass) {
+                showError('Current password is incorrect.');
+                return;
+            }
+            
+            // Validate new password
+            if (newPass.length < 6) {
+                showError('New password must be at least 6 characters long.');
+                return;
+            }
+            
+            if (newPass !== confirmPass) {
+                showError('Passwords do not match.');
+                return;
+            }
+            
+            // Update password
+            managerAccounts[currentUser.email].password = newPass;
+            managerAccounts[currentUser.email].needsChange = false;
+            
+            // Clear form
+            document.getElementById('passwordChangeScreen').querySelectorAll('input').forEach(el => el.value = '');
+            
+            // Show success and proceed to main content
+            document.getElementById('passwordChangeScreen').classList.remove('active');
+            showMainContent();
+            showManagerView();
+            updateUserInfo();
+            showSuccess('Password changed successfully!');
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const form = event.target;
+            const inputs = form.querySelectorAll('input');
+            
+            if (inputs[0].value === 'admin@league.com' && inputs[1].value === 'admin123') {
+                currentUser = {
+                    type: 'admin',
+                    email: inputs[0].value,
+                    name: 'Administrator'
+                };
+                
+                showMainContent();
+                showAdminView();
+                updateUserInfo();
+                loadAdminData();
+            } else {
+                showError('Invalid admin credentials');
+            }
+        }
+
+        function showMainContent() {
+            document.getElementById('passwordChangeScreen').classList.remove('active');
+            document.getElementById('loginScreen').classList.remove('active');
+            document.getElementById('mainContent').style.display = 'block';
+        }
+
+        function logout() {
+            currentUser = null;
+            currentTeam = null;
+            document.getElementById('loginScreen').classList.add('active');
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('publicView').style.display = 'block';
+            document.getElementById('managerView').style.display = 'none';
+            document.getElementById('adminView').style.display = 'none';
+        }
+
+        function updateUserInfo() {
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userRole').textContent = currentUser.type.charAt(0).toUpperCase() + currentUser.type.slice(1);
+        }
+
+        // ===== PUBLIC VIEW =====
+        function showPublicView() {
+            document.getElementById('publicView').style.display = 'block';
+            document.getElementById('managerView').style.display = 'none';
+            document.getElementById('adminView').style.display = 'none';
+        }
+
+        function switchPublicTab(tab) {
+            document.querySelectorAll('#publicView .content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('#publicView .nav-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tab).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tab === 'standings') initStandings();
+            if (tab === 'stats') initStats();
+            if (tab === 'schedule') initSchedule();
+        }
+
+        function initSchedule() {
+            const list = document.getElementById('scheduleList');
+            list.innerHTML = leagueData.schedule.map((game, i) => `
+                <div class="game-card">
+                    <div class="game-info">
+                        <div class="game-date">${game.date}</div>
+                        <div class="game-matchup">${game.team1} vs ${game.team2}</div>
+                        <div class="game-venue">📍 ${game.venue}</div>
+                    </div>
+                    <div class="game-actions">
+                        <button class="btn btn-primary btn-small">View Details</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function initStandings() {
+            const table = document.querySelector('#standings tbody');
+            table.innerHTML = leagueData.standings.map(s => {
+                const goalDiff = s.gf - s.ga;
+                return `
+                    <tr>
+                        <td>${s.rank}</td>
+                        <td><span class="team-logo" style="background: ${leagueData.teams[Object.keys(leagueData.teams).find(k => leagueData.teams[k].name === s.team)].color};"></span>${s.team}</td>
+                        <td>${s.played}</td>
+                        <td>${s.won}</td>
+                        <td>${s.drawn}</td>
+                        <td>${s.lost}</td>
+                        <td>${s.gf}</td>
+                        <td>${s.ga}</td>
+                        <td>${goalDiff > 0 ? '+' : ''}${goalDiff}</td>
+                        <td><strong>${s.points}</strong></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function initStats() {
+            const grid = document.getElementById('statsGrid');
+            grid.innerHTML = `
+                <div class="stat-box">
+                    <div class="stat-value">20</div>
+                    <div class="stat-label">Total Goals</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">Teams</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">Games Played</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">3.5</div>
+                    <div class="stat-label">Avg Goals/Game</div>
+                </div>
+            `;
+        }
+
+        // ===== MANAGER VIEW =====
+        function showManagerView() {
+            document.getElementById('publicView').style.display = 'none';
+            document.getElementById('managerView').style.display = 'block';
+            document.getElementById('adminView').style.display = 'none';
+            updatePlayerLockStatus();
+            loadTeamData();
+            loadManagerPlayers();
+            loadGameSheets();
+        }
+
+        function switchManagerTab(tab) {
+            document.querySelectorAll('#managerView .content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('#managerView .nav-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tab).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function loadTeamData() {
+            const team = leagueData.teams[currentTeam];
+            document.getElementById('teamName').value = team.name;
+            document.getElementById('homeColor').value = team.color;
+            document.getElementById('awayColor').value = team.awayColor;
+            updateColorLabels();
+        }
+
+        function updateColorLabels() {
+            document.getElementById('homeColorLabel').textContent = document.getElementById('homeColor').value;
+            document.getElementById('awayColorLabel').textContent = document.getElementById('awayColor').value;
+        }
+
+        document.addEventListener('change', function(e) {
+            if (e.target.id === 'homeColor' || e.target.id === 'awayColor') {
+                updateColorLabels();
+            }
+        });
+
+        function previewTeamLogo(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('logoPreview').innerHTML = `<img src="${e.target.result}" alt="Logo">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleTeamUpdate(event) {
+            event.preventDefault();
+            const team = leagueData.teams[currentTeam];
+            team.name = document.getElementById('teamName').value;
+            team.color = document.getElementById('homeColor').value;
+            team.awayColor = document.getElementById('awayColor').value;
+            
+            showSuccess('Team configuration saved!');
+        }
+
+        function updatePlayerLockStatus() {
+            const status = document.getElementById('playerLockStatus');
+            if (playerSubmissionsLocked) {
+                status.innerHTML = `
+                    <div class="warning-message show">
+                        🔒 Player submissions are currently LOCKED. You cannot add or modify players at this time.
+                    </div>
+                `;
+                document.getElementById('playerForm').style.display = 'none';
+                document.getElementById('submitPlayerBtn').disabled = true;
+            } else {
+                status.innerHTML = `
+                    <div class="success-message show">
+                        🔓 Player submissions are OPEN. You can register and modify players.
+                    </div>
+                `;
+                document.getElementById('playerForm').style.display = 'block';
+                document.getElementById('submitPlayerBtn').disabled = false;
+            }
+        }
+
+        function previewPlayerPhoto(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('photoPreview').innerHTML = `<img src="${e.target.result}" alt="Photo">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handlePlayerSubmit(event) {
+            event.preventDefault();
+            
+            if (playerSubmissionsLocked) {
+                showError('Player submissions are currently locked by the admin.');
+                return;
+            }
+
+            const form = event.target;
+            const inputs = form.querySelectorAll('input, select');
+            
+            const player = {
+                firstName: inputs[0].value,
+                lastName: inputs[1].value,
+                email: inputs[2].value,
+                number: inputs[3].value,
+                position: inputs[4].value,
+                photo: document.getElementById('photoPreview').innerHTML.includes('<img') ? 
+                       document.getElementById('photoPreview').querySelector('img').src : null
+            };
+
+            leagueData.teams[currentTeam].players.push(player);
+            form.reset();
+            document.getElementById('photoPreview').innerHTML = '';
+            
+            showSuccess('Player registered successfully!');
+            loadManagerPlayers();
+        }
+
+        function loadManagerPlayers() {
+            const grid = document.getElementById('playersList');
+            const players = leagueData.teams[currentTeam].players;
+            
+            if (players.length === 0) {
+                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #999;">No players registered yet</p>';
+                return;
+            }
+
+            grid.innerHTML = players.map((p, i) => `
+                <div class="player-card">
+                    <button class="player-delete" onclick="deletePlayer(${i})" ${playerSubmissionsLocked ? 'disabled' : ''}>×</button>
+                    <div class="player-photo">
+                        ${p.photo ? `<img src="${p.photo}" alt="${p.firstName}">` : '<span style="opacity:0.5">No Photo</span>'}
+                    </div>
+                    <div class="player-name">${p.firstName} ${p.lastName}</div>
+                    <div class="player-info">${p.position}</div>
+                    <div class="player-number">#${p.number}</div>
+                </div>
+            `).join('');
+        }
+
+        function deletePlayer(index) {
+            if (playerSubmissionsLocked) {
+                showError('Cannot delete players while submissions are locked.');
+                return;
+            }
+            leagueData.teams[currentTeam].players.splice(index, 1);
+            loadManagerPlayers();
+            showSuccess('Player removed');
+        }
+
+        function loadGameSheets() {
+            const list = document.getElementById('gamesheetList');
+            const teamName = leagueData.teams[currentTeam].name;
+            const games = leagueData.schedule.filter(g => g.team1 === teamName || g.team2 === teamName);
+            
+            list.innerHTML = games.map(game => `
+                <div class="game-card">
+                    <div class="game-info">
+                        <div class="game-date">${game.date}</div>
+                        <div class="game-matchup">${game.team1} vs ${game.team2}</div>
+                        <div class="game-venue">📍 ${game.venue}</div>
+                    </div>
+                    <div class="game-actions">
+                        <button class="btn btn-primary btn-small" onclick="downloadGameSheet('${game.team1}_${game.team2}')">📥 Download Sheet</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function downloadGameSheet(matchId) {
+            showSuccess('Game sheet would be downloaded. (Feature requires backend integration)');
+        }
+
+        // ===== ADMIN VIEW =====
+        function showAdminView() {
+            document.getElementById('publicView').style.display = 'none';
+            document.getElementById('managerView').style.display = 'none';
+            document.getElementById('adminView').style.display = 'block';
+            loadAdminData();
+        }
+
+        function switchAdminTab(tab) {
+            document.querySelectorAll('#adminView .content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('#adminView .nav-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tab).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tab === 'teams') loadTeamsManagement();
+        }
+
+        function loadAdminData() {
+            const totalPlayers = Object.values(leagueData.teams).reduce((sum, team) => sum + team.players.length, 0);
+            document.getElementById('totalPlayers').textContent = totalPlayers;
+            updateLockStatusDisplay();
+        }
+
+        function togglePlayerLock() {
+            playerSubmissionsLocked = !playerSubmissionsLocked;
+            updateLockStatusDisplay();
+            
+            if (playerSubmissionsLocked) {
+                showSuccess('Player submissions are now LOCKED');
+                document.getElementById('lockStatus').textContent = '🔒';
+            } else {
+                showSuccess('Player submissions are now UNLOCKED');
+                document.getElementById('lockStatus').textContent = '🔓';
+            }
+        }
+
+        function updateLockStatusDisplay() {
+            const display = document.getElementById('lockStatusDisplay');
+            if (playerSubmissionsLocked) {
+                display.className = 'lock-status locked';
+                display.innerHTML = `
+                    <div>
+                        <div class="lock-toggle">Status: LOCKED 🔒</div>
+                        <div style="font-size: 0.9em; margin-top: 5px;">Managers cannot register or modify players</div>
+                    </div>
+                    <button class="btn btn-primary btn-small" onclick="togglePlayerLock()">Unlock Submissions</button>
+                `;
+            } else {
+                display.className = 'lock-status unlocked';
+                display.innerHTML = `
+                    <div>
+                        <div class="lock-toggle">Status: UNLOCKED 🔓</div>
+                        <div style="font-size: 0.9em; margin-top: 5px;">Managers can currently register and modify players</div>
+                    </div>
+                    <button class="btn btn-danger btn-small" onclick="togglePlayerLock()">Lock Submissions</button>
+                `;
+            }
+        }
+
+        function loadTeamsManagement() {
+            const div = document.getElementById('teamsManagement');
+            div.innerHTML = Object.entries(leagueData.teams).map(([key, team]) => `
+                <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid ${team.color};">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h3 style="color: ${team.color}; margin-bottom: 5px;">${team.name}</h3>
+                            <p style="color: #666;">Players: ${team.players.length}</p>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <div style="width: 40px; height: 40px; background: ${team.color}; border-radius: 4px;"></div>
+                            <div style="width: 40px; height: 40px; background: ${team.awayColor}; border-radius: 4px;"></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ===== UTILITY FUNCTIONS =====
+        function showSuccess(message) {
+            const msg = document.getElementById('successMessage');
+            msg.textContent = '✓ ' + message;
+            msg.classList.add('show');
+            setTimeout(() => msg.classList.remove('show'), 3000);
+        }
+
+        function showError(message) {
+            const msg = document.getElementById('errorMessage');
+            msg.textContent = '✗ ' + message;
+            msg.classList.add('show');
+            setTimeout(() => msg.classList.remove('show'), 3000);
+        }
+
+        // ===== INITIALIZE =====
+        window.onload = () => {
+            document.getElementById('loginScreen').classList.add('active');
+            initSchedule();
+        };
+    </script>
+</body>
+</html>
